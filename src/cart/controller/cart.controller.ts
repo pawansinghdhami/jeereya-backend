@@ -17,6 +17,9 @@ import { AddCartItemDto } from '../dto/add-cart-item.dto';
 import { CartService } from '../service/cart.service';
 import { request } from 'http';
 import { AddWishlistItemDto } from '../dto/add-wishlist-item.dto';
+import { MoveWishlistItemDto } from '../dto/move-wishlist-item.dto';
+import { Patch } from '@nestjs/common';
+import { UpdateCartItemDto } from '../dto/update-cart-item.dto';
 
 @Controller('cart')
 @UseGuards(SessionAuthGuard)
@@ -51,5 +54,47 @@ export class CartController {
       request.authUser.user_id_num,
       productIdNum,
     );
+  }
+
+  @Get('items')
+  getItems(@Req() request: AuthenticatedRequest) {
+    return this.cartService.getItems(request.authUser.user_id_num);
+  }
+
+  @Post('wishlist/items/:productIdNum/move')
+  moveWishlistItem(
+    @Req() request: AuthenticatedRequest,
+    @Param('productIdNum', ParseIntPipe) productIdNum: number,
+    @Body() dto: MoveWishlistItemDto,
+  ) {
+    return this.cartService.moveWishlistItem(
+      request.authUser.user_id_num,
+      productIdNum,
+      dto,
+    );
+  }
+
+  @Patch('items/:cartItemIdNum')
+  updateItem(
+    @Req() request: AuthenticatedRequest,
+    @Param('cartItemIdNum', ParseIntPipe) cartItemIdNum: number,
+    @Body() dto: UpdateCartItemDto,
+  ) {
+    return this.cartService.updateItem(
+      request.authUser.user_id_num,
+      cartItemIdNum,
+      dto,
+    );
+  }
+
+  @Delete('items/:cartItemIdNum')
+  removeItem(
+    @Req() request: AuthenticatedRequest,
+    @Param('cartItemIdNum', ParseIntPipe) cartItemIdNum: number,
+  ) {
+    return this.cartService.removeItem(
+      request.authUser.user_id_num,
+      cartItemIdNum,
+    )
   }
 }
